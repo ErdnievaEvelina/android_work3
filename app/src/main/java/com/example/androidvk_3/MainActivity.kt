@@ -14,7 +14,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.androidvk_3.data.PreviewData
 import com.example.androidvk_3.presentation.AppDetailScreen
 import com.example.androidvk_3.presentation.MainScreen
 import com.example.androidvk_3.ui.theme.AndroidVK_3Theme
