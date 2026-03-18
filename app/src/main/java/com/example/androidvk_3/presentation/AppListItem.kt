@@ -18,11 +18,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.androidvk_3.data.AppData
+import com.example.androidvk_3.domain.model.App
 
 @Composable
 fun AppListItem(
-    app: AppData,
+    app: App,
     onItemClick: () -> Unit,
     onIconClick: () -> Unit
 ) {

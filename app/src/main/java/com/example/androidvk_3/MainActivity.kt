@@ -17,51 +17,54 @@ import androidx.navigation.compose.rememberNavController
 import com.example.androidvk_3.presentation.AppDetailScreen
 import com.example.androidvk_3.presentation.MainScreen
 import com.example.androidvk_3.ui.theme.AndroidVK_3Theme
-import androidx.compose.runtime.collectAsState
+import com.example.androidvk_3.presentation.AppViewModel
+import com.example.androidvk_3.presentation.AppsViewModelFactory
+import com.example.androidvk_3.presentation.DiModule
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val viewModelFactory = AppsViewModelFactory(
+            getAppsUseCase = DiModule.getAppsUseCase,
+            getAppByIdUseCase = DiModule.getAppByIdUseCase
+        )
         setContent {
             AndroidVK_3Theme {
                 Surface(
                     modifier=Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                   App()
+                    val navController = rememberNavController()
+                    NavHost(navController, startDestination = "main"){
+                        composable("main"){
+                            val viewModel: AppViewModel = viewModel(
+                                factory = viewModelFactory
+                            )
+                            MainScreen(
+                                viewModel = viewModel,
+                                onNavigateToDetail = { appId ->
+                                    navController.navigate("detail/$appId")
+                                })
+                        }
+                        composable("detail/{appId}") {  backStackEntry ->
+                            val appId = backStackEntry.arguments?.getString("appId")?.toInt() ?: 0
+                            val viewModel: AppViewModel = viewModel(
+                                factory = viewModelFactory
+                            )
+                            AppDetailScreen(
+                                appId = appId,
+                                onBackClick = {
+                                    navController.popBackStack()
+                                },
+                                viewModel = viewModel
+                            )
+                        }
+                    }
                 }
             }
         }
     }
-}
-@Composable
-fun App(){
-    val navController = rememberNavController()
-    val appsViewModel: AppViewModel = viewModel()
-    NavHost(navController, startDestination = "main"){
-        composable("main"){
-            MainScreen(
-            viewModel = appsViewModel,
-            onNavigateToDetail = { appId ->
-                navController.navigate("detail/$appId")
-            }
-        ) }
-        composable("detail/{appId}") {  backStackEntry ->
-            val appId = backStackEntry.arguments?.getString("appId")?.toInt() ?: 0
-
-            val app = appsViewModel.uiState.collectAsState().value.apps.find { it.id == appId }
-
-            if (app != null) {
-                AppDetailScreen(
-                    appData = app,
-                    onBackClick = {
-                        navController.popBackStack()
-                    }
-                )
-            }
-        }
-  }
 }
 
 

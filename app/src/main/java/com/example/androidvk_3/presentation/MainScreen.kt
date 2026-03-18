@@ -9,7 +9,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.androidvk_3.AppViewModel
 import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,6 +32,12 @@ fun MainScreen(
                 is AppEvent.NavigateToDetail -> {
                     onNavigateToDetail(event.appId)
                 }
+                is AppEvent.ShowError -> {
+                    snackbarHostState.showSnackbar(
+                        message = event.message,
+                        duration = SnackbarDuration.Long
+                    )
+                }
             }
         }
     }
@@ -50,25 +55,47 @@ fun MainScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            if (uiState.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
-                )
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(uiState.apps) { app ->
-                        AppListItem(
-                            app = app,
-                            onItemClick = {
-                                viewModel.onAppItemClick(app)
-                            },
-                            onIconClick = {
-                                viewModel.onAppIconClick(app)
-                            }
+            when {
+                uiState.isLoading -> {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+                uiState.error != null -> {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = uiState.error!!,
+                            color = MaterialTheme.colorScheme.error
                         )
+                        Button(
+                            onClick = { viewModel.clearError() },
+                            modifier = Modifier.padding(top = 16.dp)
+                        ) {
+                            Text("Повторить")
+                        }
+                    }
+                }
+                else-> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(uiState.apps) { app ->
+                            AppListItem(
+                                app = app,
+                                onItemClick = {
+                                    viewModel.onAppItemClick(app)
+                                },
+                                onIconClick = {
+                                    viewModel.onAppIconClick(app)
+                                }
+                            )
+                        }
                     }
                 }
             }
