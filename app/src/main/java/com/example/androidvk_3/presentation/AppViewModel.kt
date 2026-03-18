@@ -2,13 +2,10 @@ package com.example.androidvk_3.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.androidvk_3.R
-import com.example.androidvk_3.data.AppData
 import com.example.androidvk_3.data.AppUiState
 import com.example.androidvk_3.domain.model.App
 import com.example.androidvk_3.domain.usecase.GetAppByIdUseCase
 import com.example.androidvk_3.domain.usecase.GetAppsUseCase
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -82,10 +79,6 @@ class AppViewModel(
             _events.emit(AppEvent.NavigateToDetail(app.id))
         }
     }
-    fun resetSnackbarFlag() {
-        wasSnackbarShown = false
-    }
-
     fun clearError() {
         _uiState.update { it.copy(error = null) }
     }
